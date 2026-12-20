@@ -35,6 +35,9 @@ Spirits Garden の中で育てたパッケージを、そこから写して公�
   作り直し、差分が script の変更どおりかを見る。アーキテクチャごとのファイル（`*_avx2.cc`・`*_sse*.cc`・`*_neon.cc`）は
   `#if` で囲み、AVX2 は `#pragma clang attribute` で有効にする。これで 1 つの一覧が arm64 と x86_64（macOS のユニバーサル、
   iOS simulator の x86_64）の両方で build できる。GCC（Linux の probe）は CMake が `-mavx2 -mfma` を渡す
+- Windows は、Flutter がアプリの下に置くリンク（`windows/flutter/ephemeral/.plugin_symlinks/speaker_aec`）を通さず、リンクの先（pub のキャッシュ）から
+  芯を組む（`native/CMakeLists.txt`）。通すと、深いフォルダのアプリで AEC3 のいちばん深いファイルが 260 文字を超え、MSVC のコンパイラは
+  `LongPathsEnabled` でも開けない（C1083）。CMake の `REAL_PATH` はこのリンク（先が `\??\C:\…`）を解かないので `READ_SYMLINK` で読む（0.1.1）
 - Android の ABI は Flutter が出す 3 つ（`armeabi-v7a`・`arm64-v8a`・`x86_64`）。`build.gradle` は Groovy のまま
   （Flutter の native 入りプラグインの template と同じく、`flutter.compileSdkVersion`・`flutter.ndkVersion` をアプリに合わせて読むため）
 - Web と Linux は対象外（`SpeakerAec.supported` が false）
@@ -48,6 +51,7 @@ Spirits Garden の中で育てたパッケージを、そこから写して公�
 - `python3 tool/prepare_aec3.py` の後に `git status` が空（同梱の AEC3 が script どおり）
 - `example/` の build: `flutter build macos --release`（ユニバーサル）、`flutter build ios --no-codesign`、
   `flutter build ios --simulator --no-codesign`、`flutter build apk --release`、Windows では `flutter build windows`。
+  Windows は浅いフォルダだけで確かめない。アプリを深いフォルダ（リンクを通したパスが 260 文字を超える所）に置いた写しでも組む（0.1.0 は浅い所でだけ確かめ、使う側の深い checkout で止まった）。
   CocoaPods を確かめるときは、example の写しの pubspec に `flutter: config: enable-swift-package-manager: false` を書いて build する
   （全体の `flutter config` は変えない）
 - 実機の音（エコーの下がり・受話口の切り替え）は example で確かめる。iOS の bundle id は `jp.kiarina.speakerAecExample`、
@@ -60,7 +64,7 @@ Spirits Garden の中で育てたパッケージを、そこから写して公�
 
 ## 公開
 
-0.1.0 を 2026-12-20 に公開した（tag `v0.1.0`。publisher の `kiarina.dev` への移しはオーナーがサイトで行った）。最初の使い手は Spirits Garden（`speaker_aec: ^0.1.0`）。
+0.1.0 を 2026-12-20 に公開した（tag `v0.1.0`。publisher の `kiarina.dev` への移しはオーナーがサイトで行った）。同日に Windows のパスの長さの直しで 0.1.1（tag `v0.1.1`）。最初の使い手は Spirits Garden（`speaker_aec: ^0.1.0`）。
 pub.dev への公開は取り消せない（discontinue しかできない）。公開の前に名前・version・公開内容・対応範囲をオーナーに示し、
 `flutter pub publish --dry-run` の結果を見せる。**`.pubignore` があると `.gitignore` は見られない。** build の生成物も `.pubignore` に書く。
 dry-run は commit 直前の作業ツリーで、`Total compressed archive size` を見る。publisher は `kiarina.dev`（pub.dev のサイトで付ける）。
