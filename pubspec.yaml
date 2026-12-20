@@ -3,7 +3,7 @@ description: >-
   One audio output for Flutter apps with echo cancellation: PCM voices mixed
   into the app's own speaker, with AEC3 for the microphone, and earpiece
   switching on phones.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/kiarina/speaker_aec
 issue_tracker: https://github.com/kiarina/speaker_aec/issues
 topics:

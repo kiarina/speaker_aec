@@ -1,3 +1,9 @@
+## 0.1.1
+
+- Windows: build the shared native core from the package's own folder (the pub cache) instead
+  of through Flutter's `.plugin_symlinks` link under the app. In an app in a deep folder, the
+  deepest AEC3 files passed the 260 characters MSVC's compiler can open (error C1083).
+
 ## 0.1.0
 
 - First release: one audio output for macOS, iOS, Android and Windows. Up to four voices of

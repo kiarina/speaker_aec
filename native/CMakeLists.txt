@@ -12,7 +12,30 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-set(SPEAKER_CORE "${CMAKE_CURRENT_LIST_DIR}/../darwin/speaker_aec/Sources/SpeakerCore")
+# Flutter adds a plugin through a link under the app
+# (windows/flutter/ephemeral/.plugin_symlinks/speaker_aec on Windows). Built
+# through it, the deepest AEC3 files of an app in a deep folder pass the 260
+# characters MSVC's compiler can open (C1083), whatever LongPathsEnabled says.
+# The link's target (the pub cache, or the package's own folder) is shorter:
+# build from there. CMake's REAL_PATH does not follow that link on Windows
+# (its target is written as \??\C:\...), so it is read here.
+get_filename_component(SPEAKER_AEC_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
+if(WIN32 AND IS_SYMLINK "${SPEAKER_AEC_ROOT}" AND NOT CMAKE_VERSION VERSION_LESS 3.14)
+  file(READ_SYMLINK "${SPEAKER_AEC_ROOT}" _speaker_aec_target)
+  string(SUBSTRING "${_speaker_aec_target}" 0 4 _speaker_aec_head)
+  if(_speaker_aec_head STREQUAL "\\??\\" OR _speaker_aec_head STREQUAL "\\\\?\\")
+    string(SUBSTRING "${_speaker_aec_target}" 4 -1 _speaker_aec_target)
+  endif()
+  file(TO_CMAKE_PATH "${_speaker_aec_target}" _speaker_aec_target)
+  string(REGEX REPLACE "/+$" "" _speaker_aec_target "${_speaker_aec_target}")
+  if(EXISTS "${_speaker_aec_target}/native/CMakeLists.txt")
+    set(SPEAKER_AEC_ROOT "${_speaker_aec_target}")
+  endif()
+elseif(NOT CMAKE_VERSION VERSION_LESS 3.19)
+  file(REAL_PATH "${SPEAKER_AEC_ROOT}" SPEAKER_AEC_ROOT)
+endif()
+message(STATUS "speaker_aec: building the shared core from ${SPEAKER_AEC_ROOT}")
+set(SPEAKER_CORE "${SPEAKER_AEC_ROOT}/darwin/speaker_aec/Sources/SpeakerCore")
 set(AEC_CORE "${SPEAKER_CORE}/third_party/webrtc-aec3/src")
 if(NOT EXISTS "${AEC_CORE}/api/echo_canceller3_factory.h")
   message(FATAL_ERROR "AEC3 sources missing in ${AEC_CORE}")

@@ -11,7 +11,7 @@ aec3_paths = [
 
 Pod::Spec.new do |s|
   s.name             = 'speaker_aec'
-  s.version          = '0.1.0'
+  s.version          = '0.1.1'
   s.summary          = 'One audio output with echo cancellation (AEC3) for Flutter apps.'
   s.description      = <<-DESC
 Mixes PCM voices into a speaker the app plays itself (AVAudioEngine) and
