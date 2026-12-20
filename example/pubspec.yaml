@@ -1,0 +1,25 @@
+name: speaker_aec_example
+description: "Tries speaker_aec on a device: the loudspeaker or the earpiece, and the echo in the microphone."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  speaker_aec:
+    path: ../
+  audioplayers: ^6.8.1
+  record: ^7.1.2
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
