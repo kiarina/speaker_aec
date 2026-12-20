@@ -21,6 +21,10 @@ Spirits Garden の中で育てたパッケージを、そこから写して公�
   （受話口・スピーカーとも、こちらのほうが相手の声が残る）。通話のモードは他のアプリの音量キーと Bluetooth の経路を変えるので、
   声が鳴っている間（と 3 秒）と `hold(true)` の間だけ持つ。`capture` は Android でも動く（AEC3 は入れてある）
 - 受話口とスピーカーの切り替えはスマホだけ。ヘッドセットが選択に勝ち、選択は外れたら戻る。選択は `start`・`stop` をまたいで残す
+- ほかの部品が出口を動かしたら、選択へ戻す。`audioplayers` に `isSpeakerphoneOn: true`（Android）・`defaultToSpeaker`（iOS）を渡して鳴らすと、
+  OS の通信の出口がスピーカーへ動く。Android は `OnCommunicationDeviceChangedListener`、iOS は `AVAudioSessionRouteChangeNotification` で
+  見つけて受話口へかけ直す（iOS は 0.3 秒に 1 回まで）。戻るまでの間はスピーカーから鳴る（Pixel 6 で約 0.7 秒）。`output` は選択と
+  つながっている機器から計算した値を返し、戻す途中の一瞬の値を Dart へ出さない。近接センサーだけは OS の実際の出口で決める
 - **ネイティブの芯は 1 か所。** ミキサー・AEC3 の C API・同梱の AEC3 は `darwin/speaker_aec/Sources/SpeakerCore` に置く
   （Swift Package Manager はパッケージの外のファイルを compile できないため）。Android と Windows は `native/CMakeLists.txt` を通して
   同じファイルを build する。シンボリックリンクと、プラットフォームごとの写しを作らない
@@ -49,9 +53,14 @@ Spirits Garden の中で育てたパッケージを、そこから写して公�
 - 実機の音（エコーの下がり・受話口の切り替え）は example で確かめる。iOS の bundle id は `jp.kiarina.speakerAecExample`、
   Android は `jp.kiarina.speaker_aec_example`
 - CI のビルド成功だけで実機の動作を主張しない
+- example の「echo test」は、静かな 2 秒と、3 秒の音を鳴らしている間のマイクの大きさを比べる。Android は `voiceCommunication`（OS の除去の後）、
+  ほかは素の音と AEC3 の後を出す。Pixel 6 の 0.1.0（2026-12-20）: スピーカー -46.0 → -42.1 dB、受話口 -48.2 → -48.7 dB（受話口では鳴らした音が
+  ほとんど入らない）。近接の wake lock は `adb shell dumpsys power` の `speaker_aec:earpiece`、出口は `dumpsys audio` の `setCommunicationDevice` で見る。
+  マイクの大きさを毎フレーム描き直すので `uiautomator dump` は `could not get idle state` で止まる。押す位置は `screencap` の画像から取る
 
 ## 公開
 
+0.1.0 を 2026-12-20 に公開した（tag `v0.1.0`。publisher の `kiarina.dev` への移しはオーナーがサイトで行った）。最初の使い手は Spirits Garden（`speaker_aec: ^0.1.0`）。
 pub.dev への公開は取り消せない（discontinue しかできない）。公開の前に名前・version・公開内容・対応範囲をオーナーに示し、
 `flutter pub publish --dry-run` の結果を見せる。**`.pubignore` があると `.gitignore` は見られない。** build の生成物も `.pubignore` に書く。
 dry-run は commit 直前の作業ツリーで、`Total compressed archive size` を見る。publisher は `kiarina.dev`（pub.dev のサイトで付ける）。

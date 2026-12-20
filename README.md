@@ -74,6 +74,9 @@ if (out.switchable) { /* show a speaker button */ }
   applies again when the headset goes away.
 - While the output sounds on the earpiece, the proximity sensor turns the screen off near the ear.
 - The choice is kept across `start` and `stop`: set it back to `false` when the call ends.
+- If something else in the app moves the output to the loudspeaker (for example `audioplayers`
+  with `isSpeakerphoneOn: true` on Android, or `defaultToSpeaker` on iOS), the plugin puts the
+  earpiece back. Until it does, sound comes from the loudspeaker (about 0.7 s on a Pixel 6).
 - On Android it applies while the plugin holds the communication mode (see above).
 - `hasEarpiece` is false on an iPad and off phones; `output()` is `OutputState.none` on macOS
   and Windows, and `setEarpiece` does nothing there.
